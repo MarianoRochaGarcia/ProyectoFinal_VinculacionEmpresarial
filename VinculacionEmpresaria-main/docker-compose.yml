@@ -1,0 +1,48 @@
+services:
+  db:
+    image: postgres:16-alpine
+    container_name: faciltrack-db
+    environment:
+      POSTGRES_USER: faciltrack
+      POSTGRES_PASSWORD: faciltrack123
+      POSTGRES_DB: faciltrack_db
+    ports:
+      - "5432:5432"
+    volumes:
+      - faciltrack_data:/var/lib/postgresql/data
+
+  faciltrack-registro:
+    build: .
+    container_name: faciltrack-registro
+    ports:
+      - "3001:3000"
+    environment:
+      DATABASE_URL: postgresql://faciltrack:faciltrack123@db:5432/faciltrack_db
+      MODULE_NAME: registro-login
+    depends_on:
+      - db
+
+  faciltrack-dashboard:
+    build: .
+    container_name: faciltrack-dashboard
+    ports:
+      - "3002:3000"
+    environment:
+      DATABASE_URL: postgresql://faciltrack:faciltrack123@db:5432/faciltrack_db
+      MODULE_NAME: dashboard
+    depends_on:
+      - db
+
+  faciltrack-detalle:
+    build: .
+    container_name: faciltrack-detalle
+    ports:
+      - "3003:3000"
+    environment:
+      DATABASE_URL: postgresql://faciltrack:faciltrack123@db:5432/faciltrack_db
+      MODULE_NAME: detalle-seguimiento
+    depends_on:
+      - db
+
+volumes:
+  faciltrack_data:

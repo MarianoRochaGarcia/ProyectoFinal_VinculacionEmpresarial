@@ -1,0 +1,53 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model Usuario {
+  id          Int          @id @default(autoincrement())
+  nombre      String
+  correo      String       @unique
+  password    String
+  rol         String       @default("ADMIN")
+  incidencias Incidencia[]
+  createdAt   DateTime     @default(now())
+}
+
+model Incidencia {
+  id          Int           @id @default(autoincrement())
+  titulo      String
+  descripcion String
+  edificio    String
+  ubicacion   String
+  tipo        String
+  prioridad   String
+  estado      String        @default("Pendiente")
+  usuarioId   Int
+  usuario     Usuario       @relation(fields: [usuarioId], references: [id])
+  seguimientos Seguimiento[]
+  evidencias  Evidencia[]
+  createdAt   DateTime      @default(now())
+  updatedAt   DateTime      @updatedAt
+}
+
+model Seguimiento {
+  id            Int        @id @default(autoincrement())
+  incidenciaId  Int
+  incidencia    Incidencia @relation(fields: [incidenciaId], references: [id])
+  comentario    String
+  estadoAnterior String
+  estadoNuevo   String
+  createdAt     DateTime   @default(now())
+}
+
+model Evidencia {
+  id           Int        @id @default(autoincrement())
+  incidenciaId Int
+  incidencia   Incidencia @relation(fields: [incidenciaId], references: [id])
+  archivoUrl   String
+  createdAt    DateTime   @default(now())
+}
